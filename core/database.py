@@ -29,3 +29,13 @@ def add_car(make, model, year, mileage, fuel, price, country, version="", notes=
     with connect() as db:
         db.execute("INSERT INTO cars(make, model, year, mileage, fuel, price, country, version, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                    (make, model, year, mileage, fuel, price, country, version, notes))
+
+
+def list_reference_cars():
+    """Return manually curated reference listings, with their provenance."""
+    path = DB_PATH.parent / "data" / "reference_cars.csv"
+    if not path.exists():
+        return []
+    import csv
+    with path.open(newline="", encoding="utf-8-sig") as source:
+        return list(csv.DictReader(source))

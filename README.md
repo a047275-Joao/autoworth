@@ -4,14 +4,14 @@ Aplicação web em Python e Streamlit para apoiar a avaliação e comparação d
 
 ## Estado do projeto
 
-**Fase atual: MVP inicial.** Já é possível registar anúncios com marca, modelo, ano, quilometragem, combustível, preço, país e notas opcionais, consultar a lista de veículos guardados e ver o histórico. A comparação encontra registos do próprio utilizador com a mesma marca, modelo e país, dentro de uma margem de ano e quilometragem, e apresenta a mediana dos preços. A aplicação avisa quando a amostra é pequena.
+**Fase atual: MVP inicial.** Já é possível introduzir marca, modelo, ano, quilometragem, combustível, país e preço pedido e comparar com opções da mesma combinação de modelo e país, dentro de margens configuradas para ano e quilometragem. A página apresenta mediana, referências e uma indicação explicada sobre o preço quando há dados suficientes. Também é possível guardar anúncios pessoais e consultar o histórico.
 
-Ainda não estão implementados a descodificação de VIN, a consulta de histórico pela carVertical, a importação automática de anúncios, dados de mercado externos nem o AutoWorth Score. A comparação atual usa apenas os anúncios guardados pelo utilizador; não equivale a uma base de dados de mercado e não permite, por si só, afirmar que um preço é justo.
+O ficheiro `data/reference_cars.csv` contém apenas dados demonstrativos inventados para mostrar a interface. Não são anúncios reais nem preços verificados. A aplicação não deve ser usada para uma decisão de compra até estes dados serem substituídos por referências reais, datadas e com fonte. Ainda não estão implementados a descodificação de VIN, a consulta de histórico pela carVertical, a importação automática de anúncios, dados de mercado externos nem o AutoWorth Score.
 
 ## Ideias e funcionalidades previstas
 
 - **Registo de anúncios:** guardar os dados principais de cada automóvel e o país onde está anunciado.
-- **Comparação de negócios:** comparar veículos semelhantes usando uma base de referência identificada por país, marca, modelo, ano e quilometragem.
+- **Comparação de negócios:** pesquisar anúncios reais do Standvirtual através da Auto-API por marca, modelo, ano, quilometragem e combustível; comparar preços e mostrar links para os anúncios.
 - **AutoWorth Score:** estudar e comparar um método baseado em regras com outro de pontuação ponderada, explicando os fatores que influenciam o resultado.
 - **VIN Decoder:** preencher dados técnicos e equipamento de fábrica quando uma fonte acessível devolver esses dados.
 - **Histórico do veículo:** disponibilizar uma ligação para consulta externa na carVertical; uma integração direta depende de acesso à respetiva API.
@@ -29,7 +29,7 @@ Estas são ideias de evolução, não funcionalidades já disponíveis. Dados in
 6. Se precisar de um relatório de histórico, segue para um serviço externo, como a carVertical.
 7. Guarda a análise e regressa ao histórico para comparar opções.
 
-No MVP atual, os passos disponíveis são o registo manual, a comparação dos anúncios próprios e o histórico local. A consulta de mercado, o VIN e o histórico externo pertencem a fases posteriores.
+No MVP atual, estão disponíveis o registo manual e o histórico local. A integração Auto-API está implementada no código, mas exige credenciais do fornecedor para a pesquisa real. Sem credenciais, a aplicação não apresenta os exemplos demonstrativos como anúncios reais nem avalia o preço com base neles. O VIN e o histórico externo pertencem a fases posteriores.
 
 ## Tecnologias
 
@@ -50,6 +50,18 @@ streamlit run app.py
 ```
 
 A base de dados `autoworth.db` é criada automaticamente na pasta do projeto. Está excluída do Git por ser um ficheiro local.
+
+### Configurar Auto-API (Standvirtual)
+
+Obtém junto da [Auto-API](https://auto-api.com/pt/standvirtual) o nome de acesso e a chave da API. Define-os como variáveis de ambiente:
+
+```bash
+export AUTO_API_ACCESS_NAME="nome-de-acesso"
+export AUTO_API_KEY="chave-da-api"
+streamlit run app.py
+```
+
+Em alojamento Streamlit, configura `AUTO_API_ACCESS_NAME` e `AUTO_API_KEY` na secção Secrets. Não guardes a chave no código nem a publiques no Git. A API pode ter custos e limites conforme o plano do fornecedor; confirma as condições antes de a utilizar.
 
 ## Limites
 

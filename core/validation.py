@@ -28,3 +28,19 @@ def comparable_cars(target, cars):
             continue
         matches.append(car)
     return matches
+
+
+def price_verdict(price, median, sample_size):
+    """Explain asking price versus a median; require a minimally useful sample."""
+    if sample_size < 3 or median is None or median <= 0:
+        return "Dados insuficientes", "É necessária uma amostra de pelo menos 3 anúncios comparáveis para avaliar o preço."
+    difference = (price - median) / median
+    if difference <= -0.10:
+        return "Abaixo das referências", f"O preço está {abs(difference):.0%} abaixo da mediana. Confirma o estado, o histórico e se os dados dos anúncios são comparáveis."
+    if difference < -0.03:
+        return "Preço potencialmente bom", f"O preço está {abs(difference):.0%} abaixo da mediana das referências."
+    if difference <= 0.03:
+        return "Em linha com as referências", "O preço está dentro de 3% da mediana dos anúncios comparáveis."
+    if difference < 0.10:
+        return "Acima das referências", f"O preço está {difference:.0%} acima da mediana. Pode valer a pena negociar ou verificar diferenças de equipamento e estado."
+    return "Bastante acima das referências", f"O preço está {difference:.0%} acima da mediana. Verifica se há diferenças relevantes ou considera negociar."

@@ -1,37 +1,82 @@
 import pandas as pd
 import streamlit as st
-from core.database import init_db, list_cars
-from core.validation import comparable_cars
+from core.database import init_db, list_reference_cars
+from core.auto_api import AutoAPIError, get_credentials, search_standvirtual
+from core.validation import price_verdict
 
 st.set_page_config(page_title="Comparar | AutoWorth", layout="wide")
 init_db()
 st.title("Comparar negócios")
-st.caption("Compara os teus próprios registos. A análise não usa anúncios externos nem representa uma cotação de mercado.")
-cars = list_cars()
-if cars:
-    options = {f"{car[1]} {car[2]} · {car[3]} · {car[6]:,.0f} € · {car[7]} · registo #{car[0]}": car for car in cars}
-    selected_label = st.selectbox("Escolhe o anúncio a analisar", list(options))
-    selected = options[selected_label]
-    matches = comparable_cars(selected, cars)
-    st.subheader(f"{selected[1]} {selected[2]} · {selected[3]}")
-    a, b, c = st.columns(3)
-    a.metric("Preço anunciado", f"{selected[6]:,.0f} €")
-    b.metric("País", selected[7])
-    c.metric("Referências semelhantes", len(matches))
-    if matches:
-        frame = pd.DataFrame(matches, columns=["ID", "Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Registado em", "Versão", "Notas"])
-        median = float(frame["Preço (€)"].median())
-        delta = selected[6] - median
-        st.metric("Mediana dos teus anúncios semelhantes", f"{median:,.0f} €", f"{delta:+,.0f} € face à mediana", delta_color="inverse")
-        st.caption("Correspondência: mesma marca, modelo e país; diferença máxima de 3 anos e 50% na quilometragem. A mediana usa apenas anúncios que registaste.")
-        st.dataframe(frame[["Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Versão"]], use_container_width=True, hide_index=True)
-        if len(matches) < 3:
-            st.warning("Há menos de 3 referências. Usa esta comparação apenas como indicação inicial; a amostra é pequena.")
+st.caption("Introduz os dados do carro e o preço pedido. A pesquisa real procura anúncios do Standvirtual em Portugal através da Auto-API.")
+with st.form("price_analysis"):
+    left, right = st.columns(2)
+    make = left.text_input("Marca", placeholder="Ex.: Toyota")
+    model = right.text_input("Modelo", placeholder="Ex.: Corolla")
+    year = left.number_input("Ano", min_value=1950, max_value=2050, value=2020, step=1)
+    mileage = right.number_input("Quilometragem (km)", min_value=0, value=50000, step=5000)
+    fuel = left.selectbox("Combustível", ["Qualquer", "Gasolina", "Gasóleo", "Híbrido", "Plug-in híbrido", "Elétrico", "Outro"])
+    country = right.selectbox("País do anúncio", ["Portugal", "Espanha", "França", "Alemanha"])
+    price = left.number_input("Preço pedido (€)", min_value=1, value=20000, step=500)
+    submitted = st.form_submit_button("Analisar preço", type="primary")
+
+if submitted:
+    if not make.strip() or not model.strip():
+        st.error("Indica a marca e o modelo para procurar opções comparáveis.")
     else:
-        st.info("Ainda não tens anúncios suficientemente semelhantes para comparar. Regista outra opção da mesma marca, modelo e país, com ano e quilometragem próximos.")
-    st.divider()
-    st.subheader("Todos os anúncios guardados")
-    frame = pd.DataFrame(cars, columns=["ID", "Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Registado em", "Versão", "Notas"])
-    st.dataframe(frame[["ID", "Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Versão"]], use_container_width=True, hide_index=True)
+        access_name, api_key = get_credentials(st.secrets)
+        live_error = None
+        matches = []
+        if access_name and api_key:
+            try:
+                matches = search_standvirtual(make, model, int(year), int(mileage), fuel, float(price),
+                                              access_name=access_name, api_key=api_key)
+            except AutoAPIError as exc:
+                live_error = str(exc)
+        else:
+            live_error = "Auto-API ainda não configurada: adiciona a chave e o nome de acesso nas definições locais."
+
+        references = list_reference_cars()
+        make_key, model_key = make.strip().casefold(), model.strip().casefold()
+        demo_matches = []
+        for item in references:
+            try:
+                if item["country"].casefold() != country.casefold():
+                    continue
+                if item["make"].strip().casefold() != make_key or item["model"].strip().casefold() != model_key:
+                    continue
+                if abs(int(item["year"]) - int(year)) > 3:
+                    continue
+                if fuel != "Qualquer" and item["fuel"].casefold() != fuel.casefold():
+                    continue
+                if mileage and abs(int(item["mileage"]) - int(mileage)) / max(int(mileage), 1) > 0.5:
+                    continue
+                item["price"] = float(item["price"])
+                item["year"] = int(item["year"])
+                item["mileage"] = int(item["mileage"])
+                demo_matches.append(item)
+            except (KeyError, ValueError):
+                continue
+        st.subheader(f"Resultado para {make.strip()} {model.strip()}")
+        if matches:
+            median = float(pd.Series([item["price"] for item in matches]).median())
+            verdict, explanation = price_verdict(float(price), median, len(matches))
+            a, b, c = st.columns(3)
+            a.metric("Preço pedido", f"{price:,.0f} €")
+            b.metric("Mediana das referências", f"{median:,.0f} €")
+            c.metric("Anúncios comparáveis", len(matches))
+            st.subheader(verdict)
+            st.write(explanation)
+            if len(matches) < 3:
+                st.warning("A amostra tem menos de 3 anúncios. O resultado é apenas indicativo.")
+            frame = pd.DataFrame(matches)
+            st.dataframe(frame[["make", "model", "version", "year", "mileage", "fuel", "price", "city", "source", "url"]].rename(columns={"make":"Marca", "model":"Modelo", "version":"Versão", "year":"Ano", "mileage":"Quilometragem", "fuel":"Combustível", "price":"Preço (€)", "city":"Localidade", "source":"Fonte", "url":"Anúncio"}), use_container_width=True, hide_index=True, column_config={"Anúncio": st.column_config.LinkColumn("Anúncio", display_text="Abrir")})
+            st.caption("Os anúncios são referências indicativas; diferenças de estado, equipamento, histórico e localização podem alterar o valor.")
+        else:
+            st.warning("A Auto-API não devolveu anúncios comparáveis. Não é possível classificar o preço com rigor.")
+            st.caption("Verifica a marca/modelo e as credenciais da API, ou tenta outra combinação de filtros.")
+        if live_error:
+            st.info(live_error)
+            if demo_matches:
+                st.caption("Encontrámos linhas demonstrativas locais, mas não as misturámos com anúncios reais nem as usámos para classificar o preço.")
 else:
-    st.info("Ainda não há anúncios guardados. Regista pelo menos dois automóveis para começar uma comparação.")
+    st.info("Preenche os dados do carro para procurar anúncios do Standvirtual em Portugal e obter uma indicação sobre o preço.")

@@ -1,0 +1,8 @@
+make,model,year,mileage,fuel,price,country,source,date
+Toyota,Corolla,2020,48000,Híbrido,19800,Portugal,AMOSTRA demonstrativa,2026-12-17
+Toyota,Corolla,2021,55000,Híbrido,20500,Portugal,AMOSTRA demonstrativa,2026-12-17
+Toyota,Corolla,2019,62000,Híbrido,18750,Portugal,AMOSTRA demonstrativa,2026-12-17
+Toyota,Corolla,2020,51000,Híbrido,19200,Espanha,AMOSTRA demonstrativa,2026-12-17
+Volkswagen,Golf,2020,58000,Gasolina,21900,Portugal,AMOSTRA demonstrativa,2026-12-17
+Volkswagen,Golf,2021,47000,Gasolina,23200,Portugal,AMOSTRA demonstrativa,2026-12-17
+Volkswagen,Golf,2019,69000,Gasolina,19800,Portugal,AMOSTRA demonstrativa,2026-12-17
