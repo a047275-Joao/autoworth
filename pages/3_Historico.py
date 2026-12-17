@@ -7,6 +7,7 @@ init_db()
 st.title("Histórico")
 cars = list_cars()
 if cars:
-    st.dataframe(pd.DataFrame(cars, columns=["ID", "Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Data"]), use_container_width=True, hide_index=True)
+    frame = pd.DataFrame(cars, columns=["ID", "Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Data", "Versão", "Notas"])
+    st.dataframe(frame[["ID", "Marca", "Modelo", "Ano", "Quilometragem", "Combustível", "Preço (€)", "País", "Versão", "Notas", "Data"]], use_container_width=True, hide_index=True)
 else:
     st.info("O histórico aparecerá aqui depois do primeiro registo.")

@@ -12,14 +12,20 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             make TEXT NOT NULL, model TEXT NOT NULL, year INTEGER NOT NULL,
             mileage INTEGER NOT NULL, fuel TEXT NOT NULL, price REAL NOT NULL,
-            country TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            country TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            version TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT ''
         )""")
+        columns = {row[1] for row in db.execute("PRAGMA table_info(cars)")}
+        if "version" not in columns:
+            db.execute("ALTER TABLE cars ADD COLUMN version TEXT NOT NULL DEFAULT ''")
+        if "notes" not in columns:
+            db.execute("ALTER TABLE cars ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
 
 def list_cars():
     with connect() as db:
-        return db.execute("SELECT id, make, model, year, mileage, fuel, price, country, created_at FROM cars ORDER BY id DESC").fetchall()
+        return db.execute("SELECT id, make, model, year, mileage, fuel, price, country, created_at, version, notes FROM cars ORDER BY id DESC").fetchall()
 
-def add_car(make, model, year, mileage, fuel, price, country):
+def add_car(make, model, year, mileage, fuel, price, country, version="", notes=""):
     with connect() as db:
-        db.execute("INSERT INTO cars(make, model, year, mileage, fuel, price, country) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                   (make, model, year, mileage, fuel, price, country))
+        db.execute("INSERT INTO cars(make, model, year, mileage, fuel, price, country, version, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (make, model, year, mileage, fuel, price, country, version, notes))

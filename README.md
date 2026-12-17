@@ -4,9 +4,9 @@ Aplicação web em Python e Streamlit para apoiar a avaliação e comparação d
 
 ## Estado do projeto
 
-**Fase atual: MVP inicial.** Já é possível registar anúncios com marca, modelo, ano, quilometragem, combustível, preço e país, consultar a lista de veículos guardados e ver o histórico. A validação dos campos básicos está implementada.
+**Fase atual: MVP inicial.** Já é possível registar anúncios com marca, modelo, ano, quilometragem, combustível, preço, país e notas opcionais, consultar a lista de veículos guardados e ver o histórico. A comparação encontra registos do próprio utilizador com a mesma marca, modelo e país, dentro de uma margem de ano e quilometragem, e apresenta a mediana dos preços. A aplicação avisa quando a amostra é pequena.
 
-Ainda não estão implementados a descodificação de VIN, a consulta de histórico pela carVertical, a importação automática de anúncios, a avaliação de mercado nem o AutoWorth Score. A lista guardada pelo utilizador não equivale a uma base de dados de mercado e não permite, por si só, afirmar que um preço é justo.
+Ainda não estão implementados a descodificação de VIN, a consulta de histórico pela carVertical, a importação automática de anúncios, dados de mercado externos nem o AutoWorth Score. A comparação atual usa apenas os anúncios guardados pelo utilizador; não equivale a uma base de dados de mercado e não permite, por si só, afirmar que um preço é justo.
 
 ## Ideias e funcionalidades previstas
 
@@ -29,7 +29,7 @@ Estas são ideias de evolução, não funcionalidades já disponíveis. Dados in
 6. Se precisar de um relatório de histórico, segue para um serviço externo, como a carVertical.
 7. Guarda a análise e regressa ao histórico para comparar opções.
 
-No MVP atual, os passos disponíveis são o registo manual, a consulta dos veículos guardados e o histórico local. A comparação de mercado, o VIN e o histórico externo pertencem a fases posteriores.
+No MVP atual, os passos disponíveis são o registo manual, a comparação dos anúncios próprios e o histórico local. A consulta de mercado, o VIN e o histórico externo pertencem a fases posteriores.
 
 ## Tecnologias
 
