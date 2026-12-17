@@ -3,11 +3,12 @@ import streamlit as st
 from core.database import init_db, list_reference_cars
 from core.auto_api import AutoAPIError, get_credentials, search_standvirtual
 from core.validation import price_verdict
+from core.ui import apply_theme, page_header
 
 st.set_page_config(page_title="Comparar | AutoWorth", layout="wide")
 init_db()
-st.title("Comparar negócios")
-st.caption("Introduz os dados do carro e o preço pedido. A pesquisa real procura anúncios do Standvirtual em Portugal através da Auto-API.")
+apply_theme()
+page_header("ANÁLISE DE MERCADO · PORTUGAL", "Está bem comprado?", "Introduz os dados do carro e o preço pedido. Compara com anúncios semelhantes do Standvirtual.")
 with st.form("price_analysis"):
     left, right = st.columns(2)
     make = left.text_input("Marca", placeholder="Ex.: Toyota")

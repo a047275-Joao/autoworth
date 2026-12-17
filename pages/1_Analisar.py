@@ -1,11 +1,12 @@
 import streamlit as st
 from core.database import add_car, init_db
 from core.validation import validate_car
+from core.ui import apply_theme, page_header
 
 st.set_page_config(page_title="Analisar | AutoWorth", layout="wide")
 init_db()
-st.title("Registar automóvel")
-st.caption("Guarda os dados de um anúncio para rever e comparar opções dentro da aplicação.")
+apply_theme()
+page_header("O TEU GARAGE", "Registar automóvel", "Guarda os dados do anúncio para rever opções e acompanhar a tua shortlist.")
 with st.form("car_form"):
     left, right = st.columns(2)
     make = left.text_input("Marca")

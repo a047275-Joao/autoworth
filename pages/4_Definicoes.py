@@ -1,8 +1,10 @@
 import streamlit as st
 from core.auto_api import get_credentials
+from core.ui import apply_theme, page_header
 
 st.set_page_config(page_title="Definições | AutoWorth", layout="wide")
-st.title("Definições")
+apply_theme()
+page_header("PREFERÊNCIAS E FONTES", "Definições", "Consulta como é feita a análise e gere a ligação aos dados de anúncios.")
 st.subheader("Como funciona a comparação atual")
 st.write("A aplicação procura anúncios que guardaste com a mesma marca, modelo e país, ano até 3 anos de diferença e quilometragem até 50% de diferença.")
 st.write("A mediana apresentada usa apenas esses registos locais. Não é uma cotação de mercado. Com menos de 3 referências, a aplicação assinala que a amostra é pequena.")
