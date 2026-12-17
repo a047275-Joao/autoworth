@@ -16,7 +16,7 @@ st.markdown('<div class="aw-hero"><span class="aw-tag">USED CAR INTELLIGENCE</sp
 a, b, c = st.columns(3)
 a.metric("Veículos registados", len(cars))
 b.metric("Referências disponíveis", len(references))
-c.metric("Fonte integrada", "Standvirtual")
+c.metric("Mercado", "Portugal")
 st.markdown('<div class="aw-eyebrow">O teu processo</div>', unsafe_allow_html=True)
 st.subheader("Três passos até uma decisão mais informada")
 cards = st.columns(3)
