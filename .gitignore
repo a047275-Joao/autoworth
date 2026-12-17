@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.py[cod]
+autoworth.db
+.streamlit/secrets.toml
