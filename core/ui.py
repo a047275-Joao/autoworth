@@ -37,6 +37,12 @@ def apply_theme():
       .aw-card small { color:var(--mint); letter-spacing:.08em; text-transform:uppercase; font-weight:700; }
       .aw-card h3 { font-size:1.05rem!important; margin:.45rem 0 .3rem!important; }
       .aw-card p { color:var(--muted); font-size:.9rem; margin:0; }
+      .aw-brand { display:flex; align-items:center; gap:13px; margin:.1rem 0 1.2rem; }
+      .aw-brand-name { color:#f1faf7; font-family:'Manrope',sans-serif; font-size:1.55rem; font-weight:800; letter-spacing:-.055em; line-height:1; }
+      .aw-brand-name span { color:var(--mint); }
+      .aw-brand-caption { color:#82989c; font-size:.69rem; letter-spacing:.14em; text-transform:uppercase; margin-top:5px; }
+      .aw-hero { position:relative; overflow:hidden; }
+      .aw-hero:after { content:'AW'; position:absolute; right:3%; top:-36%; font-family:'Manrope',sans-serif; font-size:14rem; font-weight:800; letter-spacing:-.12em; color:rgba(156,240,214,.035); pointer-events:none; }
       @media(max-width:700px){ .aw-hero{padding:1.35rem;border-radius:18px}.aw-hero h1{font-size:2.1rem!important} h1{font-size:2.05rem!important} }
     </style>
     """, unsafe_allow_html=True)
